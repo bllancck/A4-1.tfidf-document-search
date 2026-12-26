@@ -27,7 +27,7 @@ BoW(Bag of Words) 방식의 가능성과 한계를 분석합니다.
 ## 프로젝트 구조
 
 ```
-A4-1/
+A4-1.tfidf-document-search/
 ├── main.py            # 검색 CLI 진입점: --query, --topk를 받아 검색 결과를 출력
 ├── data.py            # NSMC를 내려받아 정리하고 (리뷰 목록, 레이블, 카테고리 이름)을 반환
 ├── preprocess.py      # 정제 → 형태소 토큰화 → 불용어 제거
@@ -88,9 +88,17 @@ export JAVA_HOME="$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home"
 
 ## 실행 방법
 
-아래 명령은 모두 `A4-1.tfidf-document-search/` 폴더에서 가상환경을 켜고 `JAVA_HOME`을 지정한 상태로 실행합니다.
+아래 내용은 모두 `A4-1.tfidf-document-search/` 폴더에서 가상환경을 켜고 `JAVA_HOME`을 지정한 상태를 기준으로 합니다.
+실행 방법은 두 가지입니다.
 
-### 문서 검색 (CLI)
+| 방법 | 사용 방식 | 제공 기능 |
+|---|---|---|
+| CLI | 터미널에서 `python 파일명.py`로 스크립트 실행 | 문서 검색, TF-IDF 검증, 분류 실험, BoW 한계 예시 |
+| 함수 | Python 코드에서 모듈을 import해 직접 호출 | 문서 검색 |
+
+### CLI로 실행
+
+#### 문서 검색
 
 ```bash
 python main.py --query "배우 연기" --topk 5
@@ -114,9 +122,35 @@ Top 5 결과:
 
 각 줄은 `순위. [코사인 유사도] (문서 ID) "리뷰 앞 50글자"`입니다. 실행할 때마다 리뷰 전처리와 TF-IDF 계산을 새로 하므로 결과가 나오기까지 몇 초가 걸립니다.
 
-### 문서 검색 (함수)
+#### TF-IDF 검증
+
+```bash
+python verify_tfidf.py
+```
+
+직접 구현한 TF-IDF와 Scikit-learn `TfidfVectorizer`의 결과를 비교해 화면에 출력하고, `outputs/tfidf_verification.log`에 저장합니다.
+
+#### 분류 실험
+
+```bash
+python classify.py
+```
+
+정확도, F1-Score, 혼동 행렬을 화면에 출력하고, 혼동 행렬 이미지를 `outputs/confusion_matrix.png`에,
+오분류된 리뷰 목록(실제/예측, 원문, 토큰, 예측에 크게 기여한 단어)을 `outputs/misclassified.txt`에 저장합니다.
+
+#### BoW 한계 예시
+
+```bash
+python bow_limitations.py
+```
+
+어순, 동음이의어, 부정 표현 예시 문장을 직접 구현한 전처리·TF-IDF로 벡터화하고 코사인 유사도를 출력합니다.
+
+### 함수로 실행 (문서 검색)
 
 `search.py`의 `SearchEngine`을 코드에서 직접 사용할 수 있습니다. 검색은 `SearchEngine.search` 메서드가 담당합니다.
+같은 폴더에서 `python`을 실행해 대화형 셸에 입력하거나, 같은 폴더의 Python 파일에서 import해 사용합니다.
 
 ```python
 search(query: str, top_k: int = 5) -> List[(score, doc_id, text_snippet)]
@@ -134,31 +168,6 @@ engine.search("배우 연기")
 
 - `doc_id`는 `load_documents()`가 돌려준 리뷰 목록에서의 위치입니다.
 - 검색어 단어가 하나도 들어 있지 않은 리뷰(유사도 0)는 결과에 넣지 않으므로, 결과가 `top_k`개보다 적을 수 있습니다.
-
-### TF-IDF 검증
-
-```bash
-python verify_tfidf.py
-```
-
-직접 구현한 TF-IDF와 Scikit-learn `TfidfVectorizer`의 결과를 비교해 화면에 출력하고, `outputs/tfidf_verification.log`에 저장합니다.
-
-### 분류 실험
-
-```bash
-python classify.py
-```
-
-정확도, F1-Score, 혼동 행렬을 화면에 출력하고, 혼동 행렬 이미지를 `outputs/confusion_matrix.png`에,
-오분류된 리뷰 목록(실제/예측, 원문, 토큰, 예측에 크게 기여한 단어)을 `outputs/misclassified.txt`에 저장합니다.
-
-### BoW 한계 예시
-
-```bash
-python bow_limitations.py
-```
-
-어순, 동음이의어, 부정 표현 예시 문장을 직접 구현한 전처리·TF-IDF로 벡터화하고 코사인 유사도를 출력합니다.
 
 ### 정상 동작 확인
 
