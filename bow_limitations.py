@@ -1,7 +1,7 @@
 """BoW(TF-IDF) 방식의 한계를 예시 문장으로 보여준다.
 
 실행: python bow_limitations.py
-예시 문장들을 직접 구현한 전처리·TF-IDF로 벡터화하고, 각 그룹의 첫 문장과의 코사인 유사도를 출력한다.
+예시 문장들을 직접 구현한 전처리·TF-IDF로 벡터화하고, 각 그룹의 첫 문장(기준)과 나머지 문장의 코사인 유사도를 출력한다.
 """
 
 import numpy as np
@@ -28,8 +28,9 @@ def main():
         similarities = cosine_similarity(vectors, vectors[0])
 
         print(f"\n[{title}]")
-        for sentence, similarity in zip(group, similarities):
-            print(f'  "{sentence}" → 토큰 {tokens[sentence]} | 첫 문장과 코사인 유사도 {similarity:.3f}')
+        print(f'  기준: "{group[0]}" → 토큰 {tokens[group[0]]}')
+        for sentence, similarity in zip(group[1:], similarities[1:]):
+            print(f'  비교: "{sentence}" → 토큰 {tokens[sentence]} | 기준 문장과 코사인 유사도 {similarity:.3f}')
         if all(np.array_equal(vectors[0], vector) for vector in vectors[1:]):
             print("  → 모든 문장의 TF-IDF 벡터가 완전히 같음")
 
