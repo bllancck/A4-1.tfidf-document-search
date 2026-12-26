@@ -1,0 +1,10 @@
+=== TF-IDF 구현 검증 결과 ===
+문서 수: 3000
+TF-IDF 행렬 shape: 직접 구현 (3000, 6205) / sklearn (3000, 6205)
+[검증] 직접 구현 vs Scikit-learn
+ - sklearn 설정: lowercase=False, use_idf=True, smooth_idf=True, sublinear_tf=False, norm='l2', analyzer=전처리된 토큰 목록을 그대로 사용
+ - 어휘(단어 순서) 일치: True
+ - IDF 최대 오차: 0.00e+00
+ - TF-IDF 최대 오차: 2.22e-16
+ - TF-IDF 평균 오차: 1.74e-20
+ - 결과: PASS (허용 오차 1e-06 이내)

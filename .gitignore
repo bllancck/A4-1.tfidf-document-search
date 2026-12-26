@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# Codyssey 과제 원문
+A4-1.pdf
+
+# 개인 작업 계획서
+implementation_plan.md
+
+# NSMC 원본 데이터 (data.py가 처음 실행할 때 내려받음)
+data/
