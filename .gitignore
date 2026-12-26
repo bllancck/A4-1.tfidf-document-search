@@ -10,3 +10,9 @@ implementation_plan.md
 
 # NSMC 원본 데이터 (data.py가 처음 실행할 때 내려받음)
 data/
+
+# Codyssey 평가문항
+평가문항.md
+
+# 대면 평가 준비 문서
+evaluation_study.md

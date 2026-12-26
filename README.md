@@ -42,7 +42,26 @@ A4-1/
 └── README.md
 ```
 
-데이터는 `data.py → preprocess.py → tfidf.py → search.py` 방향으로 흐르며, `main.py`, `verify_tfidf.py`, `classify.py`, `bow_limitations.py`는 이 모듈들을 불러 실행합니다.
+### 전체 흐름
+
+```mermaid
+flowchart TD
+    A["NSMC 원본 리뷰 20만 건<br/>data/ratings.txt"] --> B["data.py<br/>빈·중복·개인정보 리뷰 제외<br/>부정/긍정 각 1,500개 추출"]
+    B --> C["preprocess.py<br/>정제 → 형태소 토큰화 → 불용어 제거"]
+    C --> D["tfidf.py<br/>NumPy로 TF-IDF 계산 (NumpyTfidf)"]
+
+    D --> E["main.py + search.py<br/>코사인 유사도로 상위 k개 리뷰 검색"]
+    D --> F["verify_tfidf.py<br/>Scikit-learn TfidfVectorizer와 비교"]
+    D --> G["classify.py<br/>Train 8 : Test 2 분리, Train으로만 TF-IDF fit<br/>Logistic Regression 학습·평가"]
+    D --> H["bow_limitations.py<br/>예시 문장을 같은 전처리·TF-IDF로 비교"]
+
+    E --> E1["화면: 검색 결과"]
+    F --> F1["outputs/tfidf_verification.log"]
+    G --> G1["outputs/confusion_matrix.png<br/>outputs/misclassified.txt"]
+    H --> H1["화면: 예시 문장별 코사인 유사도"]
+```
+
+데이터는 `data.py → preprocess.py → tfidf.py` 방향으로 흐르며, `main.py`, `verify_tfidf.py`, `classify.py`, `bow_limitations.py`는 이 모듈들을 불러 실행합니다. `bow_limitations.py`만 NSMC 리뷰 대신 직접 만든 예시 문장을 사용합니다.
 
 ## 실행 환경 및 설치
 
@@ -69,7 +88,7 @@ export JAVA_HOME="$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home"
 
 ## 실행 방법
 
-아래 명령은 모두 `A4-1/` 폴더에서 가상환경을 켜고 `JAVA_HOME`을 지정한 상태로 실행합니다.
+아래 명령은 모두 `A4-1.tfidf-document-search/` 폴더에서 가상환경을 켜고 `JAVA_HOME`을 지정한 상태로 실행합니다.
 
 ### 문서 검색 (CLI)
 
