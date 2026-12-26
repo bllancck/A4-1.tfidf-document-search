@@ -28,16 +28,19 @@ BoW(Bag of Words) 방식의 가능성과 한계를 분석합니다.
 
 ```
 A4-1.tfidf-document-search/
-├── main.py            # 검색 CLI 진입점: --query, --topk를 받아 검색 결과를 출력
+│  # 공통 모듈: 데이터가 흐르는 순서
 ├── data.py            # NSMC를 내려받아 정리하고 (리뷰 목록, 레이블, 카테고리 이름)을 반환
 ├── preprocess.py      # 정제 → 형태소 토큰화 → 불용어 제거
 ├── tfidf.py           # NumPy로 구현한 TF-IDF (NumpyTfidf)
 ├── search.py          # 코사인 유사도 계산과 상위 k개 검색 (SearchEngine)
+│
+│  # 실행 스크립트: 공통 모듈을 불러 각 기능을 실행
+├── main.py            # 검색 CLI 진입점: --query, --topk를 받아 검색 결과를 출력
 ├── verify_tfidf.py    # 직접 구현한 TF-IDF를 Scikit-learn과 비교 검증
 ├── classify.py        # TF-IDF 특성으로 긍정/부정 분류 모델 학습·평가, 오분류 목록 저장
 ├── bow_limitations.py # BoW 한계(어순, 동음이의어, 부정 표현)를 예시 문장으로 확인
+│
 ├── outputs/           # 검증 로그, 혼동 행렬 이미지, 오분류 목록 등 실행 결과
-├── data/              # 내려받은 원본 데이터 (Git 제외)
 ├── requirements.txt
 └── README.md
 ```
