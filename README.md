@@ -268,7 +268,7 @@ IDF 수식을 이렇게 정한 이유:
 회색은 입력, 파란색은 공통 모듈(`preprocess.py`, `tfidf.py`), 주황색은 `search.py`의 처리, 초록색은 결과입니다.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 40, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart TD
     subgraph P["SearchEngine을 만들 때 한 번"]
         A[("리뷰 3,000개")] --> B["<b>전처리</b><br/>정제, 토큰화, 불용어 제거"]
@@ -378,7 +378,7 @@ TF-IDF의 `fit`과 `transform`은 두 시스템이 똑같이 쓰지만, 어떤 �
 회색은 입력, 파란색은 공통 모듈(`preprocess.py`, `tfidf.py`), 주황색은 `classify.py`의 처리, 초록색은 결과입니다.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 40, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart TD
     A[("전처리된 리뷰 3,000개")] --> B["<b>Train / Test 분리</b><br/>8 : 2, 긍정/부정 비율 유지"]
     B -- "Train 2,400개" --> E["<b>TF-IDF fit</b><br/>Train으로만 어휘와 IDF 계산"]
