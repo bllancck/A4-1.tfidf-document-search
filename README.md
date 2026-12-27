@@ -265,22 +265,36 @@ IDF 수식을 이렇게 정한 이유:
 <details>
 <summary><b>검색 과정 다이어그램 펼치기</b></summary>
 
+회색은 입력, 파란색은 공통 모듈(`preprocess.py`, `tfidf.py`), 주황색은 `search.py`의 처리, 초록색은 결과입니다.
+
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 40, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
 flowchart TD
-    A["리뷰 3,000개"] --> B["전처리<br/>정제 → 형태소 토큰화 → 불용어 제거"]
-    B --> C["TF-IDF fit<br/>어휘와 IDF 생성"]
-    C --> D["리뷰 transform<br/>TF-IDF 벡터화, L2 정규화"]
-    D --> E["문서 행렬 (3000, 6205)<br/>한 번만 계산해 저장"]
+    subgraph P["SearchEngine을 만들 때 한 번"]
+        A[("리뷰 3,000개")] --> B["<b>전처리</b><br/>정제, 토큰화, 불용어 제거"]
+        B --> F["<b>TF-IDF fit</b><br/>어휘와 IDF 계산"]
+        F --> G["<b>TF-IDF transform</b><br/>벡터화, L2 정규화"]
+    end
+    subgraph R["검색할 때마다"]
+        Q(["검색어"]) --> H["<b>전처리</b><br/>리뷰와 같은 방식"]
+        H --> T["<b>TF-IDF transform</b><br/>벡터화, L2 정규화"]
+    end
+    F -. "어휘와 IDF" .-> T
+    G -- "문서 행렬<br/>(3000, 6205)" --> U["<b>코사인 유사도 계산</b><br/>리뷰 3,000개의 점수를 한 번에"]
+    T -- "검색어 벡터<br/>(6205,)" --> U
+    U --> V["<b>상위 k개 선택</b><br/>유사도 0인 리뷰는 제외"]
+    V --> W["점수, 문서 ID, 스니펫"]
 
-    Q["검색어"] --> R["리뷰와 같은 전처리"]
-    R --> S["검색어 transform<br/>TF-IDF 벡터화, L2 정규화"]
-    C -. "리뷰의 어휘와 IDF 사용" .-> S
-    S --> T["검색어 벡터 (6205,)"]
-
-    E --> U["코사인 유사도 계산<br/>리뷰 3,000개의 점수를 한 번에"]
-    T --> U
-    U --> V["점수가 높은 순서로 최대 top_k개 선택<br/>유사도 0인 리뷰는 제외"]
-    V --> W["점수, 문서 ID, 스니펫 반환"]
+    classDef input fill:#e9ecef,stroke:#868e96,color:#1a1a1a
+    classDef common fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
+    classDef run fill:#ffe8cc,stroke:#e8590c,color:#1a1a1a
+    classDef result fill:#d9f5e5,stroke:#2b8a5a,color:#1a1a1a
+    class A,Q input
+    class B,F,G,H,T common
+    class U,V run
+    class W result
+    style P fill:none,stroke:#868e96
+    style R fill:none,stroke:#868e96
 ```
 
 </details>
@@ -361,27 +375,32 @@ TF-IDF의 `fit`과 `transform`은 두 시스템이 똑같이 쓰지만, 어떤 �
 <details>
 <summary><b>분류 과정 다이어그램 펼치기</b></summary>
 
+회색은 입력, 파란색은 공통 모듈(`preprocess.py`, `tfidf.py`), 주황색은 `classify.py`의 처리, 초록색은 결과입니다.
+
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 40, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
 flowchart TD
-    A["전처리된 리뷰 3,000개"] --> B["Train / Test 분리 (8:2)"]
-    B --> C["Train 리뷰 2,400개"]
-    B --> D["Test 리뷰 600개"]
-
-    C --> E["TF-IDF fit<br/>어휘와 IDF 생성"]
-    E --> F["Train transform<br/>TF-IDF 벡터화, L2 정규화"]
-    E -. "Train의 어휘와 IDF 사용" .-> G["Test transform<br/>TF-IDF 벡터화, L2 정규화"]
-    D --> G
-
-    F --> H["Logistic Regression 학습"]
-    L["Train 레이블<br/>긍정 1, 부정 0"] --> H
-    H --> I["학습된 가중치 w와 절편 b"]
-
-    I --> J["점수 계산<br/>z = w · x + b"]
-    G --> J
-    J --> K["시그모이드 함수<br/>긍정 확률 계산"]
-    K --> M{"긍정 확률이<br/>0.5보다 큰가?"}
-    M -- "예" --> P["긍정 (1)"]
+    A[("전처리된 리뷰 3,000개")] --> B["<b>Train / Test 분리</b><br/>8 : 2, 긍정/부정 비율 유지"]
+    B -- "Train 2,400개" --> E["<b>TF-IDF fit</b><br/>Train으로만 어휘와 IDF 계산"]
+    B -- "Test 600개" --> G["<b>TF-IDF transform</b><br/>Test 벡터화"]
+    E --> F["<b>TF-IDF transform</b><br/>Train 벡터화"]
+    E -. "Train의 어휘와 IDF" .-> G
+    F --> H["<b>Logistic Regression 학습</b><br/>단어 가중치 w와 절편 b"]
+    L(["Train 정답<br/>긍정 1, 부정 0"]) --> H
+    H -- "w, b" --> J["<b>점수와 확률 계산</b><br/>z = w · x + b → 시그모이드"]
+    G -- "벡터 x" --> J
+    J --> M{"긍정 확률이<br/>0.5보다 큰가?"}
+    M -- "예" --> Y["긍정 (1)"]
     M -- "아니요" --> N["부정 (0)"]
+
+    classDef input fill:#e9ecef,stroke:#868e96,color:#1a1a1a
+    classDef common fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
+    classDef run fill:#ffe8cc,stroke:#e8590c,color:#1a1a1a
+    classDef result fill:#d9f5e5,stroke:#2b8a5a,color:#1a1a1a
+    class A,L input
+    class E,F,G common
+    class B,H,J,M run
+    class Y,N result
 ```
 
 </details>
