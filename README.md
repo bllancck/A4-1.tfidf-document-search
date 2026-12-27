@@ -496,6 +496,8 @@ flowchart TD
 
 ## 2. 검증 및 실험 결과
 
+아래 명령어로 직접 실행해 결과를 확인할 수 있습니다. 실행 전에 터미널에서 프로젝트 폴더로 이동한 뒤, 가상환경을 켜고 `JAVA_HOME`을 지정합니다. (설정 방법은 [실행 환경 및 설치](#실행-환경-및-설치) 참고)
+
 ### TF-IDF 검증 결과
 
 같은 전처리 결과(토큰 목록)를 직접 구현과 Scikit-learn에 똑같이 넣고 비교했습니다.
@@ -506,6 +508,14 @@ flowchart TD
     - `sublinear_tf=False`: TF에 로그를 씌우지 않고 등장 횟수를 그대로 사용
     - `norm='l2'`: 문서마다 벡터 길이(L2 norm)가 1이 되도록 나눔
   - `analyzer`에 함수를 넘겨 sklearn이 다시 토큰화하지 않고, 전처리된 토큰 목록을 그대로 쓰게 했습니다.
+
+실행 명령어:
+
+```bash
+python verify_tfidf.py
+```
+
+실행 결과 (`outputs/tfidf_verification.log`에도 저장):
 
 ```
 === TF-IDF 구현 검증 결과 ===
@@ -523,6 +533,14 @@ TF-IDF 행렬 shape: 직접 구현 (3000, 6205) / sklearn (3000, 6205)
 TF-IDF 최대 오차 2.22e-16은 컴퓨터가 소수를 저장할 때 생기는 반올림 차이 수준으로, 두 결과가 사실상 같다는 뜻입니다.
 
 ### 분류 성능
+
+실행 명령어:
+
+```bash
+python classify.py
+```
+
+실행 결과 (혼동 행렬 이미지는 `outputs/confusion_matrix.png`, 오분류 목록은 `outputs/misclassified.txt`에 저장):
 
 ```
 === 분류 성능 평가 ===
