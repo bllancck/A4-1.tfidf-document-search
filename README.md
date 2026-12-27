@@ -289,13 +289,47 @@ $$
 
 ### 문서 분류 시스템
 
-`classify.py`에서 리뷰의 긍정/부정을 분류합니다.
+`classify.py`에서 리뷰의 긍정/부정을 분류합니다. 검색과 같은 방식으로 만든 TF-IDF 벡터를 쓰지만, 목적과 계산 방식이 다릅니다.
+
+| 구분 | 검색 (`search.py`) | 분류 (`classify.py`) |
+|---|---|---|
+| 목적 | 검색어와 비슷한 리뷰 찾기 | 리뷰의 긍정/부정 판단하기 |
+| 입력 | 리뷰의 TF-IDF 벡터 | 리뷰의 TF-IDF 벡터 |
+| 함께 계산하는 벡터 | 검색어의 TF-IDF 벡터 | 학습된 단어 가중치 벡터 |
+| 계산 방식 | 코사인 유사도 | Logistic Regression (내적 + 절편 → 시그모이드) |
+| 결과 | 유사도 점수 (0~1) | 긍정 확률 (0~1) |
+| 정답 레이블 | 필요 없음 | 학습과 평가에 필요 |
+
+분류는 다음 순서로 진행합니다.
 
 1. 문서 ID를 Train/Test **8:2**로 나눕니다. (`random_state=42`, `stratify`로 긍정/부정 비율을 양쪽에 동일하게 유지)
 2. **Train 리뷰로만** TF-IDF(`NumpyTfidf`)를 fit하고, Train과 Test를 각각 transform해 특성 행렬을 만듭니다.
    Test 리뷰의 단어·IDF 정보가 학습에 섞이면 성능이 실제보다 좋게 나오기 때문입니다. Train에 없던 단어는 Test에서 무시됩니다.
 3. 기본선 모델로 Scikit-learn `LogisticRegression(max_iter=1000, random_state=42)`을 학습합니다.
 4. Test 리뷰로 정확도, F1-Score(macro), 혼동 행렬을 계산합니다.
+
+```mermaid
+flowchart TD
+    A["전처리된 리뷰 3,000개"] --> B["Train / Test 분리 (8:2)"]
+    B --> C["Train 리뷰 2,400개"]
+    B --> D["Test 리뷰 600개"]
+
+    C --> E["TF-IDF fit<br/>어휘와 IDF 생성"]
+    E --> F["Train transform<br/>TF-IDF 벡터화, L2 정규화"]
+    E -. "Train의 어휘와 IDF 사용" .-> G["Test transform<br/>TF-IDF 벡터화, L2 정규화"]
+    D --> G
+
+    F --> H["Logistic Regression 학습"]
+    L["Train 레이블<br/>긍정 1, 부정 0"] --> H
+    H --> I["학습된 가중치 w와 절편 b"]
+
+    I --> J["점수 계산<br/>z = w · x + b"]
+    G --> J
+    J --> K["시그모이드 함수<br/>긍정 확률 계산"]
+    K --> M{"긍정 확률이<br/>0.5보다 큰가?"}
+    M -- "예" --> P["긍정 (1)"]
+    M -- "아니요" --> N["부정 (0)"]
+```
 
 #### Logistic Regression 수식
 
@@ -389,7 +423,7 @@ F1-Score (macro): 0.762
  [ 79 221]]
 ```
 
-![혼동 행렬](outputs/confusion_matrix.png)
+<img src="outputs/confusion_matrix.png" alt="혼동 행렬" width="400">
 
 - Test 리뷰 600개 중 457개를 맞히고 143개를 틀렸습니다.
 - 실제 부정 리뷰 64개를 긍정으로, 실제 긍정 리뷰 79개를 부정으로 잘못 분류했습니다.
