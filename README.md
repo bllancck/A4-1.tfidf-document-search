@@ -703,7 +703,7 @@ flowchart LR
 오래 걸리는 계산은 미리 끝내 저장해 둡니다. 저장한 세 가지는 검색 단계에서 하나씩 쓰이며, 앞의 표에 있는 병목을 하나씩 줄입니다.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 40, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 24, "rankSpacing": 28, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart TB
     subgraph P["미리 한 번만 계산해 저장"]
         A["리뷰 100만 건"] --> B["전처리, TF-IDF 계산"]
