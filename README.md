@@ -48,24 +48,43 @@ A4-1.tfidf-document-search/
 
 ### 전체 흐름
 
+회색은 입력, 파란색은 공통 모듈, 주황색은 실행 스크립트, 초록색은 결과입니다.
+
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 45, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
 flowchart TD
-    A["NSMC 원본 리뷰 20만 건<br/>data/ratings.txt"] --> B["data.py<br/>빈·중복·개인정보 리뷰 제외<br/>부정/긍정 각 1,500개 추출"]
-    B --> C["preprocess.py<br/>정제 → 형태소 토큰화 → 불용어 제거"]
-    C --> D["tfidf.py<br/>NumPy로 TF-IDF 계산 (NumpyTfidf)"]
+    N[("NSMC 원본 리뷰<br/>20만 건")] --> A
 
-    D --> E["main.py + search.py<br/>코사인 유사도로 상위 k개 리뷰 검색"]
-    D --> F["verify_tfidf.py<br/>Scikit-learn TfidfVectorizer와 비교"]
-    D --> G["classify.py<br/>Train 8 : Test 2 분리, Train으로만 TF-IDF fit<br/>Logistic Regression 학습·평가"]
-    D --> H["bow_limitations.py<br/>예시 문장을 같은 전처리·TF-IDF로 비교"]
+    subgraph M["공통 모듈&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;"]
+        A["<b>data.py</b><br/>리뷰 정리, 추출"] -- "리뷰 3,000개" --> B["<b>preprocess.py</b><br/>정제, 토큰화, 불용어 제거"]
+        B -- "토큰 목록" --> C["<b>tfidf.py</b><br/>NumPy로 TF-IDF 계산"]
+    end
 
-    E --> E1["화면: 검색 결과"]
-    F --> F1["outputs/tfidf_verification.log"]
-    G --> G1["outputs/confusion_matrix.png<br/>outputs/misclassified.txt"]
-    H --> H1["화면: 예시 문장별 코사인 유사도"]
+    Q(["검색어"]) --> S
+    C --> S["<b>main.py + search.py</b><br/>코사인 유사도로<br/>리뷰 검색"]
+    C --> L["<b>classify.py</b><br/>긍정/부정 분류<br/>학습과 평가"]
+    C --> V["<b>verify_tfidf.py</b><br/>Scikit-learn과<br/>비교 검증"]
+    C -. "코드만 사용" .-> W["<b>bow_limitations.py</b><br/>BoW 한계 확인"]
+
+    X(["직접 만든 문장"]) --> W
+
+    S --> S1["비슷한 리뷰<br/>상위 k개"]
+    L --> L1["정확도, F1-Score<br/>혼동 행렬<br/>오분류 목록"]
+    V --> V1["오차와<br/>PASS / FAIL"]
+    W --> W1["문장별<br/>코사인 유사도"]
+
+    classDef input fill:#e9ecef,stroke:#868e96,color:#1a1a1a
+    classDef common fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
+    classDef run fill:#ffe8cc,stroke:#e8590c,color:#1a1a1a
+    classDef result fill:#d9f5e5,stroke:#2b8a5a,color:#1a1a1a
+    class N,Q,X input
+    class A,B,C common
+    class S,L,V,W run
+    class S1,L1,V1,W1 result
+    style M fill:none,stroke:#1c6fd6
 ```
 
-데이터는 `data.py → preprocess.py → tfidf.py` 방향으로 흐르며, `main.py`, `verify_tfidf.py`, `classify.py`, `bow_limitations.py`는 이 모듈들을 불러 실행합니다. `bow_limitations.py`만 NSMC 리뷰 대신 직접 만든 예시 문장을 사용합니다.
+데이터는 `data.py → preprocess.py → tfidf.py` 방향으로 흐르며, `main.py`, `verify_tfidf.py`, `classify.py`, `bow_limitations.py`는 이 모듈들을 불러 실행합니다. `bow_limitations.py`만 NSMC 리뷰 대신 직접 만든 예시 문장을 사용하므로 점선으로 표시했습니다.
 
 ## 실행 환경 및 설치
 
