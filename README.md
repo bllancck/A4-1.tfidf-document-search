@@ -157,43 +157,15 @@ engine.search("배우 연기")
 
 ### 검증과 실험 (터미널에서 실행)
 
-필요한 스크립트만 골라 실행하면 됩니다. 서로 독립적이라 순서는 상관없습니다.
+필요한 것만 골라 실행하면 됩니다. 서로 독립적이라 순서는 상관없습니다.
 
-#### TF-IDF 검증
+| 기능 | 명령어 | 정상 결과 | 자세한 내용 |
+|---|---|---|---|
+| TF-IDF 검증 | `python verify_tfidf.py` | 마지막 줄이 `결과: PASS (허용 오차 1e-06 이내)` | [TF-IDF 검증 결과](#tf-idf-검증-결과) |
+| 분류 실험 | `python classify.py` | 정확도 0.762, F1-Score (macro) 0.762 | [분류 성능](#분류-성능) |
+| BoW 한계 예시 | `python bow_limitations.py` | 어순만 다른 두 문장의 코사인 유사도 1.000 | [직접 만든 예시로 확인한 BoW 한계](#직접-만든-예시로-확인한-bow-한계) |
 
-```bash
-python verify_tfidf.py
-```
-
-직접 구현한 TF-IDF와 Scikit-learn `TfidfVectorizer`의 결과를 비교해 화면에 출력하고, `outputs/tfidf_verification.log`에 저장합니다.
-
-#### 분류 실험
-
-```bash
-python classify.py
-```
-
-정확도, F1-Score, 혼동 행렬을 화면에 출력하고, 혼동 행렬 이미지를 `outputs/confusion_matrix.png`에,
-오분류된 리뷰 목록(실제/예측, 원문, 토큰, 예측에 크게 기여한 단어)을 `outputs/misclassified.txt`에 저장합니다.
-
-#### BoW 한계 예시
-
-```bash
-python bow_limitations.py
-```
-
-어순, 동음이의어, 부정 표현 예시 문장을 직접 구현한 전처리·TF-IDF로 벡터화하고 코사인 유사도를 출력합니다.
-
-### 정상 동작 확인
-
-데이터 추출과 Train/Test 분리에 `random_state=42`를 고정했으므로, `requirements.txt`의 라이브러리 버전으로 실행하면 아래 결과가 매번 같게 나옵니다.
-
-| 확인 대상 | 명령 | 정상 결과 |
-|---|---|---|
-| TF-IDF 직접 구현 | `python verify_tfidf.py` | 마지막 줄이 `결과: PASS (허용 오차 1e-06 이내)` |
-| 검색 | `python main.py --query "배우 연기" --topk 5` | 위 출력 예시와 같은 5개 결과 |
-| 분류 | `python classify.py` | 정확도 0.762, F1-Score (macro) 0.762, 혼동 행렬 `[[236 64] [79 221]]` |
-| BoW 한계 예시 | `python bow_limitations.py` | 어순만 다른 두 문장의 코사인 유사도 1.000 |
+데이터 추출과 Train/Test 분리에 `random_state=42`를 고정했으므로, `requirements.txt`의 라이브러리 버전으로 실행하면 문서 검색을 포함해 매번 같은 결과가 나옵니다.
 
 ---
 
@@ -496,7 +468,7 @@ flowchart TD
 
 ## 2. 검증 및 실험 결과
 
-아래 명령어로 직접 실행해 결과를 확인할 수 있습니다. 실행 전에 터미널에서 프로젝트 폴더로 이동한 뒤, 가상환경을 켜고 `JAVA_HOME`을 지정합니다. (설정 방법은 [실행 환경 및 설치](#실행-환경-및-설치) 참고)
+각 결과 위의 명령어로 직접 확인할 수 있습니다. 실행 전 준비는 [실행 방법](#실행-방법)을 참고하세요.
 
 ### TF-IDF 검증 결과
 
@@ -509,13 +481,7 @@ flowchart TD
     - `norm='l2'`: 문서마다 벡터 길이(L2 norm)가 1이 되도록 나눔
   - `analyzer`에 함수를 넘겨 sklearn이 다시 토큰화하지 않고, 전처리된 토큰 목록을 그대로 쓰게 했습니다.
 
-실행 명령어:
-
-```bash
-python verify_tfidf.py
-```
-
-실행 결과 (`outputs/tfidf_verification.log`에도 저장):
+`python verify_tfidf.py` 실행 결과입니다. 같은 내용이 `outputs/tfidf_verification.log`에 저장됩니다.
 
 ```
 === TF-IDF 구현 검증 결과 ===
@@ -534,13 +500,7 @@ TF-IDF 최대 오차 2.22e-16은 컴퓨터가 소수를 저장할 때 생기는 
 
 ### 분류 성능
 
-실행 명령어:
-
-```bash
-python classify.py
-```
-
-실행 결과 (혼동 행렬 이미지는 `outputs/confusion_matrix.png`, 오분류 목록은 `outputs/misclassified.txt`에 저장):
+`python classify.py` 실행 결과입니다. 혼동 행렬 이미지는 `outputs/confusion_matrix.png`에, 오분류된 리뷰 목록(실제/예측, 원문, 토큰, 예측에 크게 기여한 단어)은 `outputs/misclassified.txt`에 저장됩니다.
 
 ```
 === 분류 성능 평가 ===
