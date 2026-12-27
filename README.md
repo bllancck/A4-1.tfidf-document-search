@@ -697,31 +697,49 @@ Test 리뷰에서 틀린 143개 전체는 `outputs/misclassified.txt`에 있습�
 
 <br>
 
-**TF-IDF**: 세 문장의 "사과"가 모두 같은 열로 모입니다.
+같은 뜻은 같은 색으로 표시했습니다. TF-IDF에서는 세 뜻이 한곳에 모이고, BERT에서는 따로 나뉩니다.
 
 ```mermaid
-flowchart LR
-    A["사과를 깎아 먹었다"] --> T["'사과' 열 하나<br/>뜻을 구별하지 못함"]
-    B["사과가 새 아이폰을 발표했다"] --> T
-    C["친구에게 사과를 했다"] --> T
-```
-
-**BERT**: 주변 단어에 따라 "사과"의 벡터가 따로 만들어집니다.
-
-```mermaid
-flowchart LR
-    A["사과를 깎아 먹었다"] -- "깎다, 먹다" --> A1["과일에 가까운 벡터"]
-    B["사과가 새 아이폰을 발표했다"] -- "아이폰, 발표" --> B1["기업에 가까운 벡터"]
-    C["친구에게 사과를 했다"] -- "친구에게, 하다" --> C1["용서에 가까운 벡터"]
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 60, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+flowchart TB
+    subgraph T["TF-IDF: 글자가 같으면 모두 같은 열"]
+        direction LR
+        A1["사과를 깎아 먹었다"] --> X["'사과' 열 하나<br/>세 가지 뜻이 섞임"]
+        B1["사과가 아이폰을 발표했다"] --> X
+        C1["친구에게 사과를 했다"] --> X
+    end
+    subgraph R["BERT: 주변 단어를 보고 따로 구별"]
+        direction LR
+        A2["사과를 깎아 먹었다"] --> A3["과일 쪽 벡터"]
+        B2["사과가 아이폰을 발표했다"] --> B3["기업 쪽 벡터"]
+        C2["친구에게 사과를 했다"] --> C3["용서 쪽 벡터"]
+    end
+    T ~~~ R
+    classDef fruit fill:#ffe3e3,stroke:#e03131,color:#1a1a1a
+    classDef corp fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
+    classDef sorry fill:#d9f5e5,stroke:#2b8a5a,color:#1a1a1a
+    classDef mixed fill:#e9ecef,stroke:#868e96,color:#1a1a1a
+    class A1,A2,A3 fruit
+    class B1,B2,B3 corp
+    class C1,C2,C3 sorry
+    class X mixed
+    style T fill:none,stroke:#868e96
+    style R fill:none,stroke:#868e96
 ```
 
 **검색에 적용한다면**: 모든 리뷰를 BERT로 계산하면 부담이 크므로, TF-IDF로 후보를 먼저 고르고 BERT로 순위를 다시 매깁니다.
 
 ```mermaid
 flowchart LR
-    Q["검색어<br/>사과 아이폰"] --> S["TF-IDF 검색<br/>단어가 겹치는 후보 선택"]
-    S --> R["문맥 기반 모델<br/>검색어와 후보의 뜻 비교"]
-    R --> O["뜻이 가까운 순서로<br/>결과 반환"]
+    Q["검색어<br/>사과 아이폰"] --> S["1단계: TF-IDF<br/>단어가 겹치는<br/>후보를 빠르게 고름"]
+    S --> R["2단계: BERT<br/>후보만 뜻을 비교해<br/>순위를 다시 매김"]
+    R --> O["결과<br/>IT 기업 문서가 위로"]
+    classDef io fill:#e9ecef,stroke:#868e96,color:#1a1a1a
+    classDef fast fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
+    classDef deep fill:#ffe8cc,stroke:#e8590c,color:#1a1a1a
+    class Q,O io
+    class S fast
+    class R deep
 ```
 
 - **남는 한계**: 검색어가 "사과" 한 단어뿐이면 BERT도 어떤 뜻인지 알 수 없습니다.
@@ -749,19 +767,24 @@ flowchart LR
 오래 걸리는 계산은 미리 끝내 두고, 검색할 때는 후보 문서만 계산합니다.
 
 ```mermaid
-flowchart TD
-    subgraph P["미리 한 번 계산"]
-        A["리뷰 100만 건"] --> B["전처리, TF-IDF 계산"]
-        B --> C["희소 행렬과 역색인 저장"]
+%%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+flowchart LR
+    subgraph P["미리 한 번만 (오래 걸림)"]
+        A["리뷰 100만 건"] --> B["전처리<br/>TF-IDF 계산"]
     end
-
-    subgraph R["검색할 때마다 계산"]
-        Q["검색어 전처리"] --> D["역색인으로 후보 문서 찾기"]
-        D --> E["후보 문서만 유사도 계산"]
-        E --> F["상위 k개 반환"]
+    B --> C[("저장소<br/>희소 행렬<br/>역색인")]
+    subgraph R["검색할 때마다 (빠름)"]
+        Q["검색어"] --> D["후보 문서만<br/>찾아서 계산"] --> F["상위 k개"]
     end
-
     C --> D
+    classDef pre fill:#ffe8cc,stroke:#e8590c,color:#1a1a1a
+    classDef store fill:#e9ecef,stroke:#868e96,color:#1a1a1a
+    classDef live fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
+    class A,B pre
+    class C store
+    class Q,D,F live
+    style P fill:none,stroke:#e8590c
+    style R fill:none,stroke:#1c6fd6
 ```
 
 - **희소 행렬**: 0이 아닌 칸이 0.137%뿐이라, 같은 조건에서 약 50GB가 약 0.1GB로 줄어듭니다.
