@@ -662,25 +662,31 @@ flowchart LR
 
 <br>
 
-오래 걸리는 계산은 미리 끝내 두고, 검색할 때는 후보 문서만 계산합니다.
+오래 걸리는 계산은 미리 끝내 저장해 둡니다. 저장한 세 가지는 검색 단계에서 하나씩 쓰이며, 앞의 표에 있는 병목을 하나씩 줄입니다.
 
 ```mermaid
-%%{init: {"flowchart": {"subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
-flowchart LR
-    subgraph P["미리 한 번만 (오래 걸림)"]
-        A["리뷰 100만 건"] --> B["전처리<br/>TF-IDF 계산"]
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 40, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+flowchart TB
+    subgraph P["미리 한 번만 계산해 저장"]
+        A["리뷰 100만 건"] --> B["전처리, TF-IDF 계산"]
+        B --> S1[("어휘와 IDF")]
+        B --> S2[("역색인<br/>단어 → 문서 목록")]
+        B --> S3[("희소 행렬<br/>0이 아닌 값만")]
     end
-    B --> C[("저장소<br/>희소 행렬<br/>역색인")]
-    subgraph R["검색할 때마다 (빠름)"]
-        Q["검색어"] --> D["후보 문서만<br/>찾아서 계산"] --> F["상위 k개"]
+    subgraph R["&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;검색할 때마다"]
+        D1["① 검색어만 전처리<br/>배우 연기 → 벡터"] --> D2["② 후보 찾기<br/>배우나 연기가 있는 문서"]
+        D2 --> D3["③ 후보만<br/>코사인 유사도 계산"]
+        D3 --> D4["④ 상위 k개 반환"]
     end
-    C --> D
+    S1 -- "반복 계산 해결" --> D1
+    S2 -- "전체 스캔 해결" --> D2
+    S3 -- "메모리 해결" --> D3
     classDef pre fill:#ffe8cc,stroke:#e8590c,color:#1a1a1a
     classDef store fill:#e9ecef,stroke:#868e96,color:#1a1a1a
     classDef live fill:#dbe9ff,stroke:#1c6fd6,color:#1a1a1a
     class A,B pre
-    class C store
-    class Q,D,F live
+    class S1,S2,S3 store
+    class D1,D2,D3,D4 live
     style P fill:none,stroke:#e8590c
     style R fill:none,stroke:#1c6fd6
 ```
