@@ -636,7 +636,7 @@ Test 리뷰에서 틀린 143개 전체는 `outputs/misclassified.txt`에 있습�
 같은 뜻은 같은 색으로 표시했습니다. TF-IDF에서는 세 뜻이 한곳에 모이고, BERT에서는 따로 나뉩니다.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 60, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 18, "rankSpacing": 45, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart TB
     subgraph T["TF-IDF: 글자가 같으면 모두 같은 열"]
         direction LR
@@ -666,6 +666,7 @@ flowchart TB
 **검색에 적용한다면**: 모든 리뷰를 BERT로 계산하면 부담이 크므로, TF-IDF로 후보를 먼저 고르고 BERT로 순위를 다시 매깁니다.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 24, "rankSpacing": 35, "padding": 10}}}%%
 flowchart LR
     Q["검색어<br/>사과 아이폰"] --> S["1단계: TF-IDF<br/>단어가 겹치는<br/>후보를 빠르게 고름"]
     S --> R["2단계: BERT<br/>후보만 뜻을 비교해<br/>순위를 다시 매김"]
