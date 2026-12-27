@@ -51,7 +51,7 @@ A4-1.tfidf-document-search/
 회색은 입력, 파란색은 공통 모듈, 주황색은 실행 스크립트, 초록색은 결과입니다.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 22, "rankSpacing": 45, "subGraphTitleMargin": {"top": 6, "bottom": 14}}}}%%
+%%{init: {"themeVariables": {"fontSize": "13px"}, "flowchart": {"nodeSpacing": 20, "rankSpacing": 28, "padding": 10, "subGraphTitleMargin": {"top": 4, "bottom": 10}}}}%%
 flowchart TD
     N[("NSMC 원본 리뷰<br/>20만 건")] --> A
 
